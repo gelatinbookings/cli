@@ -5,6 +5,7 @@ const apps_1 = require("./apps");
 const auth_1 = require("./auth");
 const install_1 = require("./install");
 const sdk_pin_1 = require("./sdk-pin");
+const support_1 = require("./support");
 const test_answer_1 = require("./test-answer");
 const ACCOUNT = ["login", "logout", "whoami"];
 const APP = ["init", "keys", "sites"];
@@ -53,7 +54,9 @@ Options for keys and sites:
   -h, --help        Show this.
   -v, --version     Show the version.
 
-Docs: https://www.gelatinbookings.com/docs`;
+Docs: https://www.gelatinbookings.com/docs
+Help: ${support_1.SUPPORT_URL}
+      Ask in the Gelatin Community group on WhatsApp.`;
 function summary(result) {
     const changed = result.files.filter((f) => f.status !== "unchanged");
     const lines = [];
@@ -79,6 +82,12 @@ function summary(result) {
     return lines;
 }
 async function run(argv, io) {
+    const code = await dispatch(argv, io);
+    if (code !== 0)
+        io.error(support_1.STUCK);
+    return code;
+}
+async function dispatch(argv, io) {
     const [command, ...rest] = argv;
     if (!command || command === "-h" || command === "--help" || command === "help") {
         io.write(HELP);

@@ -54,7 +54,15 @@ Creates a test app and writes `GELATIN_API_BASE` and `GELATIN_API_KEY` to the pr
 ## Pin a version
 
 ```sh
-npx github:gelatinbookings/cli#v0.1.0 install
+npx github:gelatinbookings/cli#v0.1.1 install
 ```
 
 Each release is a tag on this repository.
+
+## Get help
+
+Stuck? Ask in the Gelatin Community group on WhatsApp: <https://www.gelatinbookings.com/developers/support>. Ced answers within one business day.
+
+Prefer not to share a phone number? Write to ced@gelatinbookings.com instead.
+
+Never post an API key. We never ask for one and never send one. Security reports go to ced@gelatinbookings.com, not the group.
