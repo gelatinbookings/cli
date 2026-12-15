@@ -1,9 +1,9 @@
 # The partner API, call by call
 
-Checked against the partner SDK `v0.1.0-alpha.10`. Install exactly that tag:
+Checked against the partner SDK `v0.1.0-alpha.11`. Install exactly that tag:
 
 ```sh
-npm install github:gelatinbookings/gelatin-partner-sdk#v0.1.0-alpha.10
+npm install github:gelatinbookings/gelatin-partner-sdk#v0.1.0-alpha.11
 ```
 
 Every call is also plain HTTPS and JSON, described in the OpenAPI file in the SDK's `openapi/` folder, so a backend that isn't JavaScript can call it directly with `Authorization: Bearer <key>`.
@@ -50,6 +50,8 @@ Keep `booking.engagements`: each has the `request_id` for payment and alternates
 | `gelatin.listCities()` | `catalog:read` | Cities grouped by state, each with `dj_count` |
 | `gelatin.listGenres({ city, budget })` | `catalog:read` | Genres DJs in that city list, busiest first |
 | `gelatin.joinCityWaitlist({ email, city, consent: true })` | `requests:write` | Tell an organizer when a city with no DJs gets some |
+| `gelatin.inviteTalent(eventId, { organizer, event, talent, note })` | `requests:write` | Invite a DJ who isn't in the catalog. Gelatin emails them; send no email yourself |
+| `gelatin.getEventTalentInvites(eventId)` | `bookings:read` | Each invite for the event: `invited`, `joined`, `bookable` (with `dj_id`) or `expired` |
 | `gelatin.submitBookingRequests(request)` | `requests:write` | One booking with a request per DJ. Charges nothing |
 | `gelatin.getEventQuote(eventId)` | `bookings:read` | What the organizer is about to authorize, line by line, to show before payment |
 | `gelatin.createPortalLaunch(input)` | `launch:write` | A one-use link to Gelatin's co-branded page (Light, and every counteroffer) |
@@ -71,6 +73,13 @@ Helpers that need no request: `@gelatinbookings/partner-sdk/places` (states, maj
 - An empty page can mean nobody is free or nobody matches. Ask again without `available` to tell the two apart, and offer another date when DJs exist.
 - A city with `dj_count: 0`: say Gelatin isn't there yet and offer the waitlist. Don't hide the city.
 - When the organizer picks a set time, pass `set: { starts_at, ends_at, time_zone }` instead of `date`, and send the same `set_starts_at` and `set_ends_at` on that DJ's request.
+
+## A DJ who isn't on Gelatin
+
+- When the organizer wants a DJ the catalog doesn't have, take the DJ's name and email and call `gelatin.inviteTalent(eventId, ...)` with the same `organizer` and event details a booking sends, plus an optional `city` and a `note` of up to 500 characters. The invite carries no offer and charges nothing.
+- Gelatin sends the only email. Don't send one yourself, and don't say the DJ will be booked: they still have to join and set up payouts.
+- `already_on_gelatin` comes with `dj_id`: the DJ is in the catalog already and wasn't emailed. Offer them the night with `submitBookingRequests`.
+- Show invites from `gelatin.getEventTalentInvites(eventId)`. At `bookable`, `dj_id` goes straight into a booking request. Read it with `{ ifNoneMatch: etag }` like status.
 
 ## Status
 
@@ -106,4 +115,7 @@ Show `preview.rule.text` and the preview's amounts, then cancel only if the orga
 | 409 | `portal_required` | Pay this DJ through a portal launch |
 | 409 | `offer_changed` | Read status before offering payment again |
 | 409 | `not_cancellable` | The event has started |
+| 409 | `invite_limit_reached` | An organizer sends at most 10 invites a day, and an event holds at most 5 waiting. Say so; don't retry |
+| 400 | `event_started` | The event has started, so no one can be invited to it |
+| 409 | `conflict` | This `external_event_id` belongs to another organizer |
 | 429 | `rate_limited` | The SDK already retried; slow down |
