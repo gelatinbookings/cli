@@ -11,20 +11,20 @@ const node_path_1 = __importDefault(require("node:path"));
 const sdk_pin_1 = require("./sdk-pin");
 const skill_files_1 = require("./skill-files");
 exports.SDK_PACKAGE = "@gelatinbookings/partner-sdk";
-exports.SDK_SPEC = `github:gelatinbookings/gelatin-partner-sdk#${sdk_pin_1.SDK_RELEASE}`;
+exports.SDK_SPEC = `${exports.SDK_PACKAGE}@${sdk_pin_1.SDK_RELEASE}`;
 function sdkInstallCommand(dir) {
     if ((0, node_fs_1.existsSync)(node_path_1.default.join(dir, "pnpm-lock.yaml")))
-        return { command: "pnpm", args: ["add", exports.SDK_SPEC] };
+        return { command: "pnpm", args: ["add", "--save-exact", exports.SDK_SPEC] };
     if ((0, node_fs_1.existsSync)(node_path_1.default.join(dir, "yarn.lock")))
-        return { command: "yarn", args: ["add", exports.SDK_SPEC] };
+        return { command: "yarn", args: ["add", "--exact", exports.SDK_SPEC] };
     if ((0, node_fs_1.existsSync)(node_path_1.default.join(dir, "bun.lock")) || (0, node_fs_1.existsSync)(node_path_1.default.join(dir, "bun.lockb")))
-        return { command: "bun", args: ["add", exports.SDK_SPEC] };
-    return { command: "npm", args: ["install", exports.SDK_SPEC] };
+        return { command: "bun", args: ["add", "--exact", exports.SDK_SPEC] };
+    return { command: "npm", args: ["install", "--save-exact", exports.SDK_SPEC] };
 }
 function sdkAlreadyPinned(dir) {
     try {
         const pkg = JSON.parse((0, node_fs_1.readFileSync)(node_path_1.default.join(dir, "package.json"), "utf8"));
-        return [pkg.dependencies, pkg.devDependencies].some((deps) => deps?.[exports.SDK_PACKAGE] === exports.SDK_SPEC);
+        return [pkg.dependencies, pkg.devDependencies].some((deps) => deps?.[exports.SDK_PACKAGE] === sdk_pin_1.SDK_RELEASE);
     }
     catch {
         return false;

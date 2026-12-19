@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SDK_SUBPATHS = exports.SDK_CALLS = exports.SDK_RELEASE = void 0;
-exports.SDK_RELEASE = "v0.1.0-alpha.11";
+exports.SDK_RELEASE = "0.1.0-alpha.12";
 exports.SDK_CALLS = [
     "listDjs",
     "getDj",

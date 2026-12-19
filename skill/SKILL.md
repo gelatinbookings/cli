@@ -11,7 +11,7 @@ Gelatin is a talent marketplace. This app shows Gelatin's DJs to its own users a
 
 1. Check the project's env file for `GELATIN_API_BASE` and `GELATIN_API_KEY`. If either is missing, tell the user to run `npx github:gelatinbookings/cli init`, which writes a test key. Never invent a key and never ask the user to paste one into chat.
 2. The key must start with `gel_test_`. If it starts with `gel_live_`, stop and tell the user: build and test against the sandbox first.
-3. Install the SDK if it isn't there: `npm install github:gelatinbookings/gelatin-partner-sdk#v0.1.0-alpha.11`. It needs Node.js 20 or later.
+3. Install the SDK if it isn't there: `npm install --save-exact @gelatinbookings/partner-sdk@0.1.0-alpha.12` (or the project's own package manager, such as `pnpm add --save-exact`). It needs Node.js 20 or later.
 4. Decide these four things with the user, or from the code when it's obvious:
    - **Where booking happens:** usually the page where an organizer creates or edits an event.
    - **Which IDs to send:** this app's own event ID as `external_event_id` and the organizer's user ID as `external_user_id`.

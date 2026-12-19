@@ -1,9 +1,9 @@
 # The partner API, call by call
 
-Checked against the partner SDK `v0.1.0-alpha.11`. Install exactly that tag:
+Checked against the partner SDK `0.1.0-alpha.12` on npm. Install exactly that version:
 
 ```sh
-npm install github:gelatinbookings/gelatin-partner-sdk#v0.1.0-alpha.11
+npm install --save-exact @gelatinbookings/partner-sdk@0.1.0-alpha.12
 ```
 
 Every call is also plain HTTPS and JSON, described in the OpenAPI file in the SDK's `openapi/` folder, so a backend that isn't JavaScript can call it directly with `Authorization: Bearer <key>`.
