@@ -278,8 +278,51 @@ function sites(args, screen, deps, cwd) {
         return 0;
     });
 }
-function usage(screen) {
-    screen.write("Usage numbers are coming to the command line soon.");
-    screen.write("Test keys run on Gelatin's test server and are never billed.");
-    return 0;
+const count = (n) => n.toLocaleString("en-US");
+const against = (c, none) => c.included === null ? `${count(c.used)} (${none})` : `${count(c.used)} of ${count(c.included)}`;
+function usage(args, screen, deps, cwd) {
+    return guarded(screen, async () => {
+        const { flags } = parseFlags(args, ["dir"]);
+        const dir = typeof flags.dir === "string" ? flags.dir : cwd;
+        const file = node_path_1.default.join(dir, envFileFor(dir));
+        const content = (0, node_fs_1.existsSync)(file) ? (0, node_fs_1.readFileSync)(file, "utf8") : "";
+        const key = readEnvValue(content, "GELATIN_API_KEY");
+        const base = readEnvValue(content, "GELATIN_API_BASE");
+        const slug = base?.match(/\/v1\/partners\/([a-z0-9-]+)$/)?.[1];
+        if (!key || !base || !slug)
+            throw new Stop("No Gelatin app in this folder. Run `npx github:gelatinbookings/cli init`, or pass --dir.");
+        let res;
+        try {
+            res = await deps.fetch(`${base}/usage`, { headers: { accept: "application/json", authorization: `Bearer ${key}` } });
+        }
+        catch (error) {
+            throw new Stop(`Couldn't reach Gelatin: ${error.message}`);
+        }
+        if (res.status === 403)
+            throw new Stop("This project's key can't read usage. Roll it for one that can: `npx github:gelatinbookings/cli keys roll`.");
+        if (res.status === 401)
+            throw new Stop("This project's key isn't accepted any more. Roll it: `npx github:gelatinbookings/cli keys roll`.");
+        if (!res.ok)
+            throw new Stop(`Gelatin couldn't answer (HTTP ${res.status}). Try again in a minute.`);
+        const u = (await res.json());
+        const month = new Date(u.period.starts_at).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+        screen.write(`${slug} is on the ${u.plan.charAt(0).toUpperCase()}${u.plan.slice(1)} plan. ${month}, UTC:`);
+        screen.write(`  Requests  ${against(u.requests, "no monthly limit")}`);
+        screen.write(`  Bookings  ${against(u.bookings, "no monthly limit")}`);
+        screen.write(`  Sites     ${against(u.surfaces, "no limit")}`);
+        const searchesPaused = u.plan === "free" && u.requests.included !== null && u.requests.used >= u.requests.included;
+        if (u.upgrade_suggested || searchesPaused) {
+            screen.write("");
+            screen.write("This app is over this plan's allowance this month.");
+            if (searchesPaused) {
+                const next = new Date(u.period.ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+                screen.write(`Searches are paused until ${next}; bookings still work.`);
+            }
+        }
+        if (key.startsWith("gel_test_")) {
+            screen.write("");
+            screen.write("Test keys run on Gelatin's test server and are never billed.");
+        }
+        return 0;
+    });
 }

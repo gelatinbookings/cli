@@ -8,7 +8,7 @@ const sdk_pin_1 = require("./sdk-pin");
 const support_1 = require("./support");
 const test_answer_1 = require("./test-answer");
 const ACCOUNT = ["login", "logout", "whoami"];
-const APP = ["init", "keys", "sites"];
+const APP = ["init", "keys", "sites", "usage"];
 const HELP = `Gelatin for coding agents.
 
 Usage: npx github:gelatinbookings/cli <command>
@@ -28,7 +28,8 @@ Usage: npx github:gelatinbookings/cli <command>
                             one works for 24 more hours.
   sites                     List, add or remove the sites a test
                             booking can send people back to.
-  usage                     Your app's usage (coming soon).
+  usage                     This month's requests, bookings and sites
+                            against your app's plan.
   test answer <booking_id> <answer>
                             Make the test DJ on a booking accept,
                             pass, expire or counter --fee <dollars>.
@@ -97,8 +98,6 @@ async function dispatch(argv, io) {
         io.write(io.version ?? "0.0.0");
         return 0;
     }
-    if (command === "usage")
-        return (0, apps_1.usage)(io);
     if (command === "test") {
         if (!io.auth) {
             io.error("`test` can't run here.");
@@ -116,6 +115,8 @@ async function dispatch(argv, io) {
             return (0, apps_1.init)(rest, io, io.auth, cwd);
         if (command === "keys")
             return (0, apps_1.keys)(rest, io, io.auth, cwd);
+        if (command === "usage")
+            return (0, apps_1.usage)(rest, io, io.auth, cwd);
         return (0, apps_1.sites)(rest, io, io.auth, cwd);
     }
     if (ACCOUNT.includes(command)) {
